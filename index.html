@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CADENCE_LOCK // Keystroke Rhythm Authenticator</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-tag" aria-hidden="true">01</span>
+        <div>
+          <h1 class="brand-title">CADENCE_LOCK</h1>
+          <p class="brand-subtitle">KEYSTROKE BIOMETRIC STUDIO // PURE VANILLA JS</p>
+        </div>
+      </div>
+
+      <div class="status-strip">
+        <div class="pill" id="profile-status-pill" data-state="empty">
+          <span class="pill-dot" aria-hidden="true"></span>
+          <span id="profile-status-text">NO PROFILE ENROLLED</span>
+        </div>
+        <button type="button" id="reset-profile-btn" class="btn btn-danger btn-sm" hidden>
+          WIPE PROFILE
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <!-- LEFT COLUMN: AUTH CONSOLE & CONTROLS -->
+    <section class="panel console-panel" aria-labelledby="console-heading">
+      <div class="panel-header">
+        <h2 id="console-heading" class="panel-title">01 // AUTH CONSOLE</h2>
+        <div class="mode-tabs" role="tablist" aria-label="Authenticator Mode">
+          <button
+            type="button"
+            id="tab-enroll"
+            class="tab-btn is-active"
+            role="tab"
+            aria-selected="true"
+            aria-controls="enroll-view"
+          >
+            ENROLL
+          </button>
+          <button
+            type="button"
+            id="tab-verify"
+            class="tab-btn"
+            role="tab"
+            aria-selected="false"
+            aria-controls="verify-view"
+          >
+            UNLOCK
+          </button>
+        </div>
+      </div>
+
+      <!-- ENROLLMENT VIEW -->
+      <div id="enroll-view" class="tab-panel" role="tabpanel" aria-labelledby="tab-enroll">
+        <div class="rep-tracker" aria-label="Enrollment Progress">
+          <div class="rep-step is-current" data-rep="0">
+            <span class="rep-num">REP 01</span>
+            <span class="rep-label">SET PHRASE</span>
+          </div>
+          <div class="rep-step" data-rep="1">
+            <span class="rep-num">REP 02</span>
+            <span class="rep-label">CONFIRM</span>
+          </div>
+          <div class="rep-step" data-rep="2">
+            <span class="rep-num">REP 03</span>
+            <span class="rep-label">LOCK IN</span>
+          </div>
+        </div>
+
+        <form id="enroll-form" class="auth-form" autocomplete="off" novalidate>
+          <div class="field-group">
+            <div class="label-row">
+              <label for="enroll-input" class="field-label">PASSPHRASE (MIN 4 CHARS)</label>
+              <span id="enroll-target-badge" class="target-badge" hidden></span>
+            </div>
+            <input
+              id="enroll-input"
+              name="enrollPassphrase"
+              type="text"
+              class="studio-input"
+              placeholder="e.g. script wars 2026"
+              autocomplete="off"
+              autocorrect="off"
+              autocapitalize="off"
+              spellcheck="false"
+              aria-describedby="enroll-hint enroll-feedback"
+            />
+            <p id="enroll-hint" class="field-hint">
+              Type naturally at your normal rhythm and press <kbd>Enter</kbd>. Paste &amp; key-hold repeat are blocked.
+            </p>
+          </div>
+
+          <div class="form-actions">
+            <button type="submit" id="enroll-submit-btn" class="btn btn-primary">
+              CAPTURE REP 1/3
+            </button>
+            <button type="button" id="enroll-clear-btn" class="btn btn-ghost">
+              CLEAR INPUT
+            </button>
+            <button type="button" id="enroll-restart-btn" class="btn btn-ghost" hidden>
+              RESTART 3 REPS
+            </button>
+          </div>
+
+          <output id="enroll-feedback" class="feedback-banner" aria-live="polite" data-state="idle">
+            Ready to record sample 1 of 3.
+          </output>
+        </form>
+      </div>
+
+      <!-- VERIFICATION / UNLOCK VIEW -->
+      <div id="verify-view" class="tab-panel" role="tabpanel" aria-labelledby="tab-verify" hidden>
+        <div id="verify-no-profile" class="empty-callout">
+          <p><strong>NO BIOMETRIC PROFILE FOUND.</strong></p>
+          <p>Switch to <strong>ENROLL</strong> and record 3 samples first.</p>
+          <button type="button" id="jump-to-enroll-btn" class="btn btn-accent btn-sm">
+            GO TO ENROLLMENT →
+          </button>
+        </div>
+
+        <form id="verify-form" class="auth-form" autocomplete="off" novalidate hidden>
+          <div class="profile-summary">
+            <div>
+              <span class="meta-label">TARGET LENGTH</span>
+              <strong id="meta-length" class="meta-value">--</strong>
+            </div>
+            <div>
+              <span class="meta-label">AVG PACE</span>
+              <strong id="meta-pace" class="meta-value">--</strong>
+            </div>
+            <div>
+              <span class="meta-label">PASS CUTOFF</span>
+              <strong id="meta-threshold" class="meta-value">65%</strong>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <div class="label-row">
+              <label for="verify-input" class="field-label">TYPE PASSPHRASE TO UNLOCK</label>
+              <button type="button" id="toggle-hint-btn" class="link-btn" aria-pressed="false">
+                SHOW PHRASE
+              </button>
+            </div>
+            <input
+              id="verify-input"
+              name="verifyPassphrase"
+              type="text"
+              class="studio-input"
+              placeholder="Type your enrolled passphrase..."
+              autocomplete="off"
+              autocorrect="off"
+              autocapitalize="off"
+              spellcheck="false"
+              aria-describedby="verify-phrase-hint verify-output"
+            />
+            <p id="verify-phrase-hint" class="field-hint" hidden></p>
+          </div>
+
+          <div class="form-actions">
+            <button type="submit" id="verify-submit-btn" class="btn btn-primary">
+              VERIFY CADENCE
+            </button>
+            <button type="button" id="verify-clear-btn" class="btn btn-ghost">
+              CLEAR
+            </button>
+          </div>
+
+          <!-- VERDICT OUTPUT -->
+          <output id="verify-output" class="verdict-card" aria-live="polite" data-state="idle">
+            <div class="verdict-top">
+              <span id="verdict-badge" class="verdict-badge">AWAITING INPUT</span>
+              <span id="verdict-score" class="verdict-score">--%</span>
+            </div>
+            <p id="verdict-detail" class="verdict-detail">
+              Type your passphrase and press Enter to authenticate.
+            </p>
+          </output>
+        </form>
+      </div>
+
+      <!-- SCORING & TOLERANCE CONTROLS -->
+      <div class="controls-box">
+        <div class="control-row">
+          <div class="control-header">
+            <label for="tolerance-slider" class="field-label">TIMING TOLERANCE WINDOW</label>
+            <output id="tolerance-value" for="tolerance-slider" class="mono-badge">±200 ms</output>
+          </div>
+          <input
+            id="tolerance-slider"
+            type="range"
+            class="studio-slider"
+            min="50"
+            max="400"
+            step="10"
+            value="200"
+            aria-describedby="tolerance-scale"
+          />
+          <div id="tolerance-scale" class="slider-scale">
+            <span>50ms (STRICT)</span>
+            <span>200ms (BALANCED)</span>
+            <span>400ms (RELAXED)</span>
+          </div>
+        </div>
+
+        <div class="control-row mode-toggle-row">
+          <div>
+            <span class="field-label">SCORING ENGINE</span>
+            <p id="scoring-mode-desc" class="field-hint">
+              Strict Millisecond Mode: compares raw flight times directly.
+            </p>
+          </div>
+          <label class="toggle-switch" for="normalized-toggle">
+            <input type="checkbox" id="normalized-toggle" />
+            <span class="toggle-track" aria-hidden="true">
+              <span class="toggle-thumb"></span>
+            </span>
+            <span class="toggle-label">NORMALIZED</span>
+          </label>
+        </div>
+      </div>
+    </section>
+
+    <!-- RIGHT COLUMN: LIVE CADENCE BAR & ATTEMPT HISTORY -->
+    <div class="right-stack">
+      <section class="panel cadence-panel" aria-labelledby="cadence-heading">
+        <div class="panel-header">
+          <h2 id="cadence-heading" class="panel-title">02 // LIVE CADENCE MONITOR</h2>
+          <div class="legend" aria-label="Cadence Bar Legend">
+            <span class="legend-item"><i class="swatch swatch-expected"></i>EXPECTED</span>
+            <span class="legend-item"><i class="swatch swatch-match"></i>MATCH</span>
+            <span class="legend-item"><i class="swatch swatch-warn"></i>CLOSE</span>
+            <span class="legend-item"><i class="swatch swatch-mismatch"></i>DRIFT</span>
+          </div>
+        </div>
+
+        <div id="cadence-stage" class="cadence-stage" role="region" aria-live="polite" aria-label="Inter-keystroke timing bars">
+          <p class="cadence-empty">Start typing to visualize inter-key flight intervals (ms).</p>
+        </div>
+
+        <div class="telemetry-bar">
+          <span>KEYS BUFFERED: <strong id="tel-keys">0</strong></span>
+          <span>INTERVALS: <strong id="tel-intervals">0</strong></span>
+          <span>LAST FLIGHT: <strong id="tel-last-flight">-- ms</strong></span>
+        </div>
+      </section>
+
+      <section class="panel history-panel" aria-labelledby="history-heading">
+        <div class="panel-header">
+          <h2 id="history-heading" class="panel-title">03 // ATTEMPT HISTORY (LAST 5)</h2>
+          <button type="button" id="clear-history-btn" class="link-btn">CLEAR LOG</button>
+        </div>
+
+        <ol id="history-list" class="history-list">
+          <li class="history-empty">No unlock attempts recorded yet.</li>
+        </ol>
+      </section>
+    </div>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
